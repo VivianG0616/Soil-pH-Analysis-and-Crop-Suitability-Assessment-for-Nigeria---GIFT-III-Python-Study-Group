@@ -5,44 +5,31 @@ A Python analysis of soil pH across Nigeria, built on the AfSIS Nigeria soil dat
 
 
 # Key findings 
-Metric
-Result
-Observations analysed
-4,157 (no missing pH, no duplicates, none removed)
-Mean / median pH
-5.918 / 5.963
-Standard deviation
-0.480
-Range
-3.990 to 7.945
-Outliers (1.5 × IQR)
-73 (54 low, 19 high), retained
-Dominant class
-Slightly acidic (72.6%)
-Samples below pH 5.5
-about 18% (753)
-Crop suitability (share of sampled locations inside each crop's pH range):
-Crop
-pH range
-Suitable locations
-Maize
-5.5 to 7.0
-81.1%
-Rice
-5.5 to 6.5
-72.6%
-Cassava
-5.5 to 6.5
-72.6%
-Groundnut
-6.0 to 7.0
-45.6%
-Cowpea
-6.0 to 7.0
-45.6%
-Tomato
-6.0 to 6.8
-44.0%
+## Soil pH Summary
+
+| Metric | Result | Observation |
+|---|---:|---|
+| Observations analysed | 4,157 | No missing pH values or duplicates; no observations removed |
+| Mean pH | 5.918 | |
+| Median pH | 5.963 | |
+| Standard deviation | 0.480 | |
+| pH range | 3.990 – 7.945 | |
+| Outliers (1.5 × IQR) | 73 | 54 low and 19 high; all retained |
+| Dominant pH class | Slightly acidic | 72.6% |
+| Samples below pH 5.5 | 753 (18.1%) | |
+
+## Crop Suitability Assessment
+
+The following table shows the percentage of sampled locations with soil pH values falling within the recommended pH range for each crop.
+
+| Crop | Suitable pH Range | Suitable Locations |
+|---|---:|---:|
+| Maize | 5.5 – 7.0 | 81.1% |
+| Rice | 5.5 – 6.5 | 72.6% |
+| Cassava | 5.5 – 6.5 | 72.6% |
+| Groundnut | 6.0 – 7.0 | 45.6% |
+| Cowpea | 6.0 – 7.0 | 45.6% |
+| Tomato | 6.0 – 6.8 | 44.0% |
 
 In short: soils are slightly acidic overall. Maize, rice and cassava match existing pH at most sampled locations. Groundnut, cowpea and tomato fall inside their preferred range at fewer than half. The most acidic areas are in the south (around 10°E 5°N and 5°E 7°N, mean pH about 5.3), so a single national recommendation would be misleading.
 
@@ -51,23 +38,19 @@ In short: soils are slightly acidic overall. Maize, rice and cassava match exist
 AfSIS Nigeria soil dataset (via iSDA): 4,157 samples and 24 variables, including coordinates, depth, pH and nutrient measurements. Two source types are present, afsis_wetchem (2,109) and afsis_spectral (2,048), and two depth categories, topsoil 0 to 20 cm (3,146) and subsoil 20 to 50 cm (1,011). Only pH, coordinates, source and depth are analysed. The raw file is never modified.
 
 # Methodology
-The notebook follows seven steps.
-Step
-What it does
-1
-Import the CSV and inspect rows, columns and types
-2
-Filter to Nigeria's bounding box (2.7 to 14.7°E, 4.3 to 13.9°N)
-3
-Check missing values, non-numeric entries, duplicates and sources
-4
-Descriptive statistics (mean, median, SD, quartiles, skewness)
-5
-Spatial scatter plot coloured by pH
-6
-Histogram, box plot, IQR outliers, depth comparison, pH classes, crop suitability, regional summary
-7
-Interpretation, recommendations, limitations
+## Notebook Workflow
+
+The analysis was carried out in seven steps:
+
+| Step | Analysis Stage | Description |
+|---|---|---|
+| 1 | Data Import and Inspection | Import the CSV dataset and inspect rows, columns and data types. |
+| 2 | Geographic Filtering | Filter the dataset to Nigeria's bounding box (2.7–14.7°E, 4.3–13.9°N). |
+| 3 | Data Quality Assessment | Check for missing values, non-numeric entries, duplicates and data sources. |
+| 4 | Descriptive Statistics | Calculate mean, median, standard deviation, quartiles and skewness. |
+| 5 | Spatial Distribution | Create a spatial scatter plot showing soil pH distribution across Nigeria. |
+| 6 | Exploratory Data Analysis | Generate histogram and box plot; identify IQR outliers; compare soil depths; classify pH levels; assess crop suitability; and study limitations.|
+
 
 ## Code highlights
 
@@ -142,42 +125,34 @@ regional = (df_clean.groupby(["lon_cluster", "lat_cluster"])["ph"]
             
 ### A caution: depth is confounded with measurement source
 The raw comparison shows subsoil about 0.17 pH units more acidic than topsoil. A cross-tabulation shows that every subsoil sample is a spectral record, and all wet-chemistry records are topsoil, so method and depth are mixed together.
+
 print(pd.crosstab(df_clean["source"], df_clean["depth_category"]))
 print(df_clean.groupby(["source", "depth_category"])["ph"]
       .agg(["count", "mean"]).round(3))
-Source
-Depth
-n
-Mean pH
-afsis_spectral
-0-20 cm
-1,037
-5.835
-afsis_spectral
-20-50 cm
-1,011
-5.792
-afsis_wetchem
-0-20 cm
-2,109
-6.019
+
+## Soil pH by Data Source and Depth
+
+| Data Source | Soil Depth | Sample Count (n) | Mean pH |
+|---|---|---:|---:|
+| afsis_spectral | 0–20 cm | 1,037 | 5.835 |
+| afsis_spectral | 20–50 cm | 1,011 | 5.792 |
+| afsis_wetchem | 0–20 cm | 2,109 | 6.019 |
+
 Within spectral records the depth gap is only 0.04, so depth is not treated as a driver of pH in this dataset.
-# Figures
-The notebook saves these to figures/.
-File
-Content
-step5_spatial_ph_coloured.png
-Sampling sites coloured by pH
-step6_ph_histogram.png
-Frequency distribution of pH
-step6_ph_boxplot.png
-Box plot with outliers
-step6_ph_by_depth.png
-pH by depth category
-step6_ph_classes.png
-Samples per pH class
-step6_crop_suitability.png
-Crop suitability by percentage of locations
+
+
+## Visualisations
+
+The notebook generates and saves the following visualisations in the `figures/` directory:
+
+| Figure | Description |
+|---|---|
+| `step5_spatial_ph_coloured.png` | Sampling sites coloured by soil pH |
+| `step6_ph_histogram.png` | Frequency distribution of soil pH |
+| `step6_ph_boxplot.png` | Box plot showing soil pH distribution and outliers |
+| `step6_ph_by_depth.png` | Soil pH comparison by depth category |
+| `step6_ph_classes.png` | Number of samples in each pH class |
+| `step6_crop_suitability.png` | Crop suitability by percentage of sampled locations |
 �
 
 �
